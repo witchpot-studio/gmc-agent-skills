@@ -15,9 +15,8 @@ label, brand lockup, denominator + observation window on every chart).
 
 Connect the GMC MCP server first — the skill is the knowledge layer on top
 of that connection. Follow https://gamemarketcopilot.com/connect
-(endpoint: `https://gamemarketcopilot.com/mcp`; connections made with the
-earlier `https://gamemarketcopilot.com/api/mcp/mcp` keep working). Your
-agent signs you in with OAuth.
+(endpoint: `https://gamemarketcopilot.com/mcp`). Your agent signs you in
+with OAuth.
 
 **MCP is included on every plan.** A Free workspace has 200 MCP credits a
 month, counted apart from its Copilot credits. See
@@ -111,9 +110,9 @@ The skill can point your agent to these other places, and only these:
 
 - **The public documentation** at
   [docs.gamemarketcopilot.com](https://docs.gamemarketcopilot.com),
-  including its read-only Docs MCP at `https://docs.gamemarketcopilot.com/mcp`,
-  for questions about plans, credits, and setup. It needs no sign-in, and
-  your agent sends only the page it reads or the text it searches for.
+  read as web pages, for questions about plans, credits, and setup. It
+  needs no sign-in, and your agent sends only the address of the page it
+  reads.
 - **Chart cards**, only when you ask for a chart. Your agent writes an HTML
   file on your machine. Opening it in a browser loads fonts from Google Fonts
   (`fonts.googleapis.com`), Chart.js from jsDelivr (`cdn.jsdelivr.net`),
