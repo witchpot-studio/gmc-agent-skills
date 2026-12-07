@@ -8,7 +8,7 @@ description: >-
   Copilot can answer — including turning results into publish-ready branded
   chart cards.
 metadata:
-  version: 0.18.2
+  version: 0.18.3
 ---
 
 # Game Market Copilot Analysis
@@ -669,15 +669,10 @@ MCP usage, troubleshooting, and methodology definitions (what a field like
 
 Consult it BEFORE answering when you need current product behavior, setup
 steps, plan/credit limits, or a definition you are not confident is still
-accurate:
-
-- Docs MCP (when the client supports a second MCP connection): connect to
-  `https://docs.gamemarketcopilot.com/mcp` (no auth) and call `search_docs`,
-  `get_page`, `list_pages`, or `get_navigation`.
-- Otherwise, plain HTTP (no second MCP connection is required): fetch
-  `https://docs.gamemarketcopilot.com/llms.txt` for the page index, or
-  append `.md` to any docs page URL to fetch it as Markdown (e.g.
-  `https://docs.gamemarketcopilot.com/plans.md`).
+accurate. Read it as web pages: fetch
+`https://docs.gamemarketcopilot.com/llms.txt` for the page index, or
+append `.md` to any docs page URL to fetch it as Markdown (e.g.
+`https://docs.gamemarketcopilot.com/plans.md`).
 
 Cite the canonical docs URL (the page without `.md`) whenever an answer
 draws on it.
