@@ -1,6 +1,6 @@
 # Statistical validity and claim safety
 
-Every number you publish from gmc data — in an internal doc, a chat answer,
+Every number you publish from Game Market Copilot data — in an internal doc, a chat answer,
 or a chart card — must pass this checklist. These rules exist because QA on
 real analysis output repeatedly caught bad denominators, small-N
 generalizations, confounded comparisons, and causal overclaims before they
@@ -42,13 +42,13 @@ reached readers. Run the checklist before handing off, not after.
 
 ## Claim-safety rules
 
-- **No causal verbs without causal evidence.** gmc aggregates are
+- **No causal verbs without causal evidence.** Game Market Copilot aggregates are
   observational. "Drives", "boosts", "causes", "leads to", "because of" are
   off-limits for correlations; write "is associated with", "co-occurs
   with", "titles with X tend to Y". This matches the chart-card rule that
   titles must not make causal claims (charts reference) — apply it to prose
   too.
-- **Label external estimates.** Any figure not computed from gmc responses
+- **Label external estimates.** Any figure not computed from Game Market Copilot responses
   — units-per-review multipliers, wishlist conversion folklore, revenue
   guesses, industry benchmarks — must be labeled as an external estimate
   with its source, and must never be blended into gmc-derived numbers as if

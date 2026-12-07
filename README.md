@@ -13,19 +13,19 @@ label, brand lockup, denominator + observation window on every chart).
 
 ## Prerequisites
 
-Connect the GMC MCP server (or the `gmc` CLI) first — the skill is the
-knowledge layer on top of that connection:
-
-- **MCP (recommended)**: follow https://gamemarketcopilot.com/connect
-  (endpoint: `https://gamemarketcopilot.com/mcp`; connections made with
-  the earlier `https://gamemarketcopilot.com/api/mcp/mcp` keep working)
-- **CLI**: `npm install -g @witchpot/gmc`
+Connect the GMC MCP server first — the skill is the knowledge layer on top
+of that connection. Follow https://gamemarketcopilot.com/connect
+(endpoint: `https://gamemarketcopilot.com/mcp`; connections made with the
+earlier `https://gamemarketcopilot.com/api/mcp/mcp` keep working). Your
+agent signs you in with OAuth.
 
 **MCP is included on every plan.** A Free workspace has 200 MCP credits a
-month, counted apart from its Copilot credits. The REST API and the `gmc`
-CLI need a paid plan (Starter or Pro). See https://gamemarketcopilot.com/plans. The skill itself installs fine
-without an account; it just has nothing to talk to until the connection
-exists.
+month, counted apart from its Copilot credits. See
+https://gamemarketcopilot.com/plans. The skill itself installs fine without
+an account; it just has nothing to talk to until the connection exists.
+
+This repo is the MCP edition of the skill. The `gmc` command-line tool
+comes with its own edition; see https://docs.gamemarketcopilot.com.
 
 ## Install the skill
 
@@ -78,8 +78,7 @@ followed by `codex mcp login gmc`.
 
 Copy `skills/gmc-analysis/` into your agent's skill directory, e.g.
 `.claude/skills/gmc-analysis/` (project) or `~/.claude/skills/gmc-analysis/`
-(global). For AGENTS.md-based agents without skill support, CLI users can
-run `gmc skill print --format agents-md >> AGENTS.md`.
+(global).
 
 ## Skills
 
@@ -110,9 +109,6 @@ or local servers. It adds two things to your agent:
 
 The skill can point your agent to these other places, and only these:
 
-- **The `gmc` CLI**, if you installed it separately. It calls the same Game
-  Market Copilot API at `https://gamemarketcopilot.com` with your CLI
-  sign-in.
 - **The public documentation** at
   [docs.gamemarketcopilot.com](https://docs.gamemarketcopilot.com),
   including its read-only Docs MCP at `https://docs.gamemarketcopilot.com/mcp`,
@@ -139,12 +135,10 @@ service is covered by the
 
 ## Repository layout
 
-This repo is a distribution mirror. The canonical skill source lives in
-the GMC product repo (`packages/gmc-cli/skill/gmc-analysis/`) and ships
-identically inside the `@witchpot/gmc` npm package. Do not edit `skills/`
-here directly — changes are synced from the GMC repo with
-`npm run skill:sync` (in `packages/gmc-cli`), and drift fails the release
-check there.
+This repo holds the MCP edition of the skill, and it is edited here. The
+`@witchpot/gmc` npm package ships the command-line edition, which is kept in
+the GMC product repo. Maintainer notes are in
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

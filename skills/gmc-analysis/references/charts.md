@@ -1,6 +1,6 @@
 # Chart cards
 
-Turn gmc CLI / MCP outputs into publish-ready, correctly attributed GMC
+Turn Game Market Copilot MCP outputs into publish-ready, correctly attributed GMC
 chart cards (self-contained HTML -> PNG). Follow this reference whenever a
 chart, graph, or shareable visual is requested from GMC data. A chart that
 violates the non-negotiables below must not carry GMC attribution.
@@ -16,8 +16,8 @@ violates the non-negotiables below must not carry GMC attribution.
    alone, never a retyped wordmark, never someone else's logo.
 3. **Caption (top-left of the card)**: denominator + observation window,
    e.g. `1,204 of 20,994 titles released 2025 / aggregated as of
-   2026-07-06`. Take denominators from `gmc games count` (or the tool's own
-   `cohort.usableGames`), not from page sizes. The caption is the card's
+   2026-07-06`. Take denominators from `market_aggregate` (or the tool's own
+   usable-game count), not from page sizes. The caption is the card's
    denominator disclosure — exports must never crop it (or the footer) off.
 4. **Title**: state the observed fact — a level, difference, share, or
    rank. No causal verbs (`drove`, `boosted`, `caused`, `led to`,
@@ -38,20 +38,20 @@ violates the non-negotiables below must not carry GMC attribution.
    1080x1080 (X-safe; donut/kpi/quadrant read best). Vertical (4:5) cards
    are not produced. Default to 16:9 when unsure.
 
-## Picking the chart type from gmc output shapes
+## Picking the chart type from tool output shapes
 
 | Output | Shape | Chart |
 |---|---|---|
-| `gmc games aggregate --group-by <dim>` / MCP `market_aggregate` | 6+ groups, rank matters | Horizontal bar, sorted desc |
+| `market_aggregate` with `group_by` | 6+ groups, rank matters | Horizontal bar, sorted desc |
 | same | 6+ groups, rank matters, compact point emphasis | Lollipop (bar_h variant) |
 | same | 2-5 groups | Vertical column |
 | same | 2-4 series × categories, e.g. release count by year × price band | Grouped column |
 | same | 2-4 part-of-whole series across categories | Stacked column |
 | same | before/after pairs per category, exactly 2 series | Dumbbell |
 | same, time buckets (release windows, months) | series over time | Line (single/few series) or column |
-| MCP `market_aggregate` with `segment_filter` | segment vs base | Two big numbers + ratio, or grouped bar |
-| `gmc reviews patterns` / MCP `cohort_evidence` / clustered `negativeThemes` | theme -> game counts | Horizontal bar; caption carries `x of N usable games` |
-| MCP `coverage_check` / `gmc games count --group-by coverage` | composition, 2-4 segments | Donut with absolute counts printed, or one 100% stacked bar |
+| `market_aggregate` with `segment_filter` | segment vs base | Two big numbers + ratio, or grouped bar |
+| `cohort_evidence` / clustered review themes | theme -> game counts | Horizontal bar; caption carries `x of N usable games` |
+| `coverage_check` / `market_aggregate` with `group_by: "coverage"` | composition, 2-4 segments | Donut with absolute counts printed, or one 100% stacked bar |
 | any tool output with x/y metric pairs per point | two metrics correlation | Scatter |
 | any tool output with x/y metric pairs for positioning | scatter + median threshold lines + 4 descriptive corner labels; thresholds are computed from plotted values, never chosen | Quadrant |
 | single KPI (one count, one median, one share) | one number | Hero number card (no chart canvas) |

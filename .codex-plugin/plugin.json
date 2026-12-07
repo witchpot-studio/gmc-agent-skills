@@ -1,6 +1,6 @@
 {
   "name": "game-market-copilot",
-  "version": "0.18.1",
+  "version": "0.18.2",
   "description": "Steam market analytics from Game Market Copilot: MCP tools plus the gmc-analysis skill for cohort analysis, market sizing, and branded chart cards.",
   "author": {
     "name": "Witchpot Inc.",
@@ -23,7 +23,7 @@
   "interface": {
     "displayName": "Game Market Copilot",
     "shortDescription": "Steam market analytics: observed data, cohort analysis, chart cards",
-    "longDescription": "Query Game Market Copilot's Steam market database from Codex: size cohorts with population-true aggregates, check research coverage before fan-outs, pull per-title profiles and review evidence, and turn results into publish-ready branded chart cards. Data is observed on a regular collection schedule, not estimated. Requires a paid GMC plan (Starter or Pro).",
+    "longDescription": "Query Game Market Copilot's Steam market database from Codex: size cohorts with population-true aggregates, check research coverage before fan-outs, pull per-title profiles and review evidence, and turn results into publish-ready branded chart cards. Data is observed on a regular collection schedule, not estimated. MCP is included on every plan; a Free workspace has 200 MCP credits a month.",
     "developerName": "Witchpot Inc.",
     "category": "Productivity",
     "capabilities": [
