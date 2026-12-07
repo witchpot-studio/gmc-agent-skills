@@ -144,8 +144,13 @@ Chart-card rules (references/charts.md) apply to every result unchanged.
    `cohort_review_categories` for how the analyzed reviews split across the
    four sentiment categories, and `cohort_evidence` (`evidence: "reviews"`,
    `"creators"` or `"showcases"`) for per-game themes and quotes from a
-   sample. Narrow the filter to researched titles (`coverage: "full"` or
-   `"partial"`) so the sample is not spent on titles that would be skipped.
+   sample. `filter.coverage` takes one level, so to reach every researched
+   title run the call once with `coverage: "full"` and once with
+   `"partial"`, and report each with its own denominator from step 1;
+   that keeps the sample off titles that would be skipped.
+   `cohort_review_categories` refuses `has_demo`, `supported_language`
+   and `ai_disclosure` in the filter, so it cannot speak for a cohort cut
+   by those; say so instead of quietly dropping the condition.
 3. **Pivot when the cross-game tools under-deliver** — see the pitfalls
    reference. The most common pivot: `game_profile` with
    `sections: ["reviews"]` over the researched titles (at most 10 appids per
@@ -155,8 +160,9 @@ Chart-card rules (references/charts.md) apply to every result unchanged.
    representative titles to add texture to the synthesis.
 
 For cohorts beyond one page, and for the full-cohort map-reduce procedure
-(paging `list_games` with `next_cursor`, `fields` projection, subagent
-chunking), follow the recipes reference.
+(paging `list_games` by passing each returned `next_cursor` as the next
+call's `cursor`, `fields` projection, subagent chunking), follow the
+recipes reference.
 
 `list_games` returns one page of rows with `next_cursor` and
 `meta.denominator.matched`; for count-only questions use `market_aggregate`

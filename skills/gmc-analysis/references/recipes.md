@@ -10,9 +10,13 @@ tool's description; these recipes encode strategy, not syntax.
    `group_by: "coverage"` to see how many titles are researched
    (`partial`, `full`).
 2. **Bounded cross-game attempt**: `cohort_review_categories` over the
-   filter for the four sentiment categories, and `cohort_evidence` with
-   `evidence: "reviews"` over the researched part (`filter.coverage:
-   "full"` or `"partial"`) for per-game themes and quotes from a sample.
+   filter for the four sentiment categories (it refuses `has_demo`,
+   `supported_language` and `ai_disclosure`; name the dropped condition
+   if the cohort needs one), and `cohort_evidence` with
+   `evidence: "reviews"` for per-game themes and quotes from a sample.
+   `filter.coverage` takes one level: run `cohort_evidence` once with
+   `"full"` and once with `"partial"` to cover every researched title,
+   and report each sample against its own coverage count from step 1.
 
 Read which themes recur across the sampled games. If none recurs in 2+
 games (common — see pitfalls P1), pivot to per-game themes:
@@ -31,12 +35,14 @@ labels per cluster and the skipped/missing counts.
 Cost: about (pages + 5 per title) credits. Check the credits left first
 (see quota.md).
 
-1. **Collect the cohort**: page `list_games` with the filter
-   (`coverage` narrowed to researched titles), `sort: "reviews_desc"`,
-   `limit: 100` and `fields: ["appid", "title", "reviews"]`, passing each
-   `next_cursor` until there is none. Keep the filter and sort unchanged
-   while paging. Take the denominator from `market_aggregate`, not from
-   counting rows.
+1. **Collect the cohort**: page `list_games` with the filter,
+   `sort: "reviews_desc"`, `limit: 100` and
+   `fields: ["appid", "title", "reviews"]`, passing each returned
+   `next_cursor` as the next call's `cursor` until none comes back. Keep
+   the filter and sort unchanged while paging. `filter.coverage` takes one
+   level, so collect `"full"` and `"partial"` as two paged runs and
+   merge the appids. Take the denominators from `market_aggregate` with
+   `group_by: "coverage"`, not from counting rows.
 2. **Fan out** `game_profile` with `sections: ["reviews"]`, 10 appids per
    call. Tolerate individual `not_found` or not-collected entries and count
    them.
