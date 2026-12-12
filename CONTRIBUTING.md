@@ -1,7 +1,7 @@
 # Contributing to gmc-agent-skills
 
 This repository is the public distribution of the Game Market Copilot plugin
-for Claude Code and Codex. These notes are for the people and tools that
+for Claude Code, Codex and Google Antigravity. These notes are for the people and tools that
 maintain it.
 
 - The plugin's skill (`skills/gmc-analysis/`) is the MCP-only edition. It
@@ -23,15 +23,23 @@ maintain it.
   `CLAUDE.md` or `.claude/rules` files: the Claude plugin directory accepts
   those only from verified organizations. No product code, no collection
   internals, no secrets, no tokens.
-- The repo is a plugin for both Claude Code and Codex:
+- The repo is a plugin for Claude Code, Codex and Google Antigravity:
   `.claude-plugin/{plugin,marketplace}.json` (Claude Code),
-  `.codex-plugin/plugin.json` + `.agents/plugins/marketplace.json` (Codex).
-  Both point at the same `skills/` and `.mcp.json`.
+  `.codex-plugin/plugin.json` + `.agents/plugins/marketplace.json` (Codex),
+  `.antigravity-plugin/plugin.json` (Antigravity). All three use the same
+  `skills/`. Claude Code and Codex read the MCP server from `.mcp.json`;
+  Antigravity reads it from `mcp_config.json`. Keep the two files naming
+  the same server.
+- Antigravity cuts a preloaded `SKILL.md` body at 24,000 bytes, and
+  `agy plugin validate` warns above that. Keep `SKILL.md` under that and put
+  topic detail in `references/`.
 - Codex installs resolve from the GitHub default branch (the native
   marketplace manifest uses the repo's git URL). To QA changes before they
   land on main, push a branch and use
   `codex plugin marketplace add witchpot-studio/gmc-agent-skills --ref <branch>`.
-- Before pushing, run `claude plugin validate --profile directory --strict .`.
+- Before pushing, run `claude plugin validate --profile directory --strict .`
+  and `agy plugin validate .`. The second reports one expected warning: it
+  ignores `.mcp.json`, Claude Code's file. Fix any other finding.
   The directory's own policy review checks more than that command, so read
   the plugin's Review tab in the submission portal after each new version.
 - Keep everything in English.
