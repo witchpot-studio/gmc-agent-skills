@@ -1,5 +1,17 @@
 # gmc-analysis skill changelog
 
+## 0.18.4 - 2026-12-12
+
+- The plugin also installs in Google Antigravity. `.antigravity-plugin/plugin.json`
+  and `mcp_config.json` point at the same skill and the same Game Market
+  Copilot MCP server.
+- `SKILL.md` is shorter. Its topic sections moved word for word into four
+  new references, listed under "Topic guides": `game-lists.md`,
+  `showcases.md`, `reviews.md` and `title-signals.md`. Antigravity loads
+  only the first 24,000 bytes of a `SKILL.md` body, and the old file was
+  about 39,000, so the hard rules and the reference list were cut off
+  there. No rule changed.
+
 ## 0.18.3 - 2026-12-07
 
 - The skill reads the product documentation as web pages only (`llms.txt`

@@ -1,7 +1,7 @@
 # GMC Agent Skills
 
-Agent Skills for AI agents (Claude Code, OpenAI Codex, Cursor, and other
-[Agent Skills](https://agentskills.io)-compatible tools) working with
+Agent Skills for AI agents (Claude Code, OpenAI Codex, Google Antigravity,
+Cursor, and other [Agent Skills](https://agentskills.io)-compatible tools) working with
 [Game Market Copilot](https://gamemarketcopilot.com) — Steam market
 analytics built on observed, regularly collected data.
 
@@ -57,6 +57,17 @@ codex mcp login gmc     # OAuth sign-in with your GMC account
 
 The plugin registers the remote MCP server and the skill together.
 
+### Google Antigravity plugin (MCP connection + skill in one step)
+
+```bash
+agy plugin install https://github.com/witchpot-studio/gmc-agent-skills
+```
+
+The plugin registers the remote MCP server and the skill together in the
+Antigravity app and CLI. To sign in, open `/plugin`, expand
+`game-market-copilot` under Installed, and choose Sign in with your GMC
+account.
+
 ### Upgrading from the `gmc` plugin
 
 Earlier versions named the plugin `gmc`, so an install made with
@@ -100,7 +111,8 @@ Nothing in the plugin runs on its own: it has no hooks, commands, scripts,
 or local servers. It adds two things to your agent:
 
 - **One remote MCP server**, `gmc`, at `https://gamemarketcopilot.com/mcp`
-  (`.mcp.json`). Your agent sends the MCP requests you make (tool calls and
+  (`.mcp.json` for Claude Code and Codex, `mcp_config.json` for
+  Antigravity). Your agent sends the MCP requests you make (tool calls and
   their arguments) to that server, signed in with your GMC account through
   OAuth. Tool calls use the monthly credits of your plan.
 - **The `gmc-analysis` skill**: Markdown instructions that your agent reads

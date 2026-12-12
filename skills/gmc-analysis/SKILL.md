@@ -8,7 +8,7 @@ description: >-
   Copilot can answer — including turning results into publish-ready branded
   chart cards.
 metadata:
-  version: 0.18.3
+  version: 0.18.4
 ---
 
 # Game Market Copilot Analysis
@@ -61,8 +61,8 @@ cap.
   Steam event participation -> `game_steam_events`
   (`include: ["rank_series"]` for the rank series).
 - Per-family collection status ("has Game Market Copilot actually collected
-  X for this game?") -> `game_collection_status` (see the dedicated section
-  below).
+  X for this game?") -> `game_collection_status` (see
+  `references/title-signals.md`).
 - Publisher/developer questions ("what else has this studio shipped", how
   often they release, how big their audience is): `entity_resolve` turns a
   raw Steam publisher/developer string into a stable `entityId`, then
@@ -168,213 +168,6 @@ recipes reference.
 `meta.denominator.matched`; for count-only questions use `market_aggregate`
 instead.
 
-## Saved Game Lists (reusable cohort definitions)
-
-A Game List is a workspace-scoped, reusable cohort input — persist a filter
-(or an explicit appid set) once instead of re-sending a large inline filter
-on every call.
-
-- Manage lists with the MCP tools `list_game_lists` / `get_game_list` /
-  `create_game_list` / `update_game_list` / `add_game_list_items` /
-  `remove_game_list_item` / `delete_game_list` / `resolve_game_list` /
-  `materialize_game_list`. All are scoped to the caller's own workspace. The
-  first seven are 0-credit; `resolve_game_list` and `materialize_game_list`
-  cost 2 each (see "Query-backed lists" below).
-- Two kinds: `manual` (explicit appid membership) and `filter` (a stored
-  `GameFilter`, re-evaluated live against current data on every read). The
-  `game_list_id` input accepts `filter`-kind lists only; read a manual
-  list's membership with `get_game_list`.
-- Pass a filter-kind list's `id` as `game_list_id` to `list_games`,
-  `market_aggregate`, `cohort_review_categories`, or `cohort_evidence`
-  instead of re-sending the inline filter — mutually exclusive with
-  `filter` (`INVALID_INPUT` if both or neither are given).
-- The response's `game_list.definition_hash` (a SHA-256 over `{kind,
-  filter, sort}`) tells you whether the stored definition changed between
-  calls — diff hashes across calls instead of re-diffing the filter
-  yourself.
-
-### Query-backed lists (structured plus natural language)
-
-A `filter` list's definition may also be the version 2 query envelope:
-
-```json
-{"version":2,"mode":"query",
- "structured":{"tags":["cozy"],"reviewsMin":500},
- "semanticQuery":"games about running a shop",
- "semanticMode":"rank"}
-```
-
-Read it exactly this way, and say it this way to the user:
-
-- **`structured` decides membership.** Under the default `semanticMode:"rank"`
-  the natural-language part only ORDERS results inside that universe; it never
-  adds a game the structured conditions exclude. Under `"narrow"` it also
-  narrows membership.
-- **The total may not be a catalog count.** `meta.resolution.total_kind` says
-  which: `exact`, `approximate`, `at_least` (a floor), `lexical_only` (the total
-  counts the lexical population while the page is wider), or `clipped`. Anything
-  other than `exact` must be reported as approximate. Never restate it as an
-  exact number.
-- **A `semanticQuery` list needs a resolution before its games can be read.**
-  `list_games` / `get_game_list` answer `RESOLUTION_REQUIRED` until
-  `resolve_game_list` has run. Resolve costs 2 credits every call, including
-  when an existing resolution is reused, and it never changes membership.
-- **Do not pass `sort` or `as_of` when reading a `semanticQuery` list or a
-  frozen one.** Both are refused with `INVALID_INPUT`: such a list is served in
-  its resolved ranking order or its stored order, so a sort you supplied could
-  only be ignored. Omit them.
-- **If a resolve comes back `CONFLICT`, someone edited the list while it ran.**
-  Re-read the list and resolve again; `details.reason` is
-  `definition_revision_mismatch`. `NOT_FOUND` or `SNAPSHOT_IS_FROZEN` from a
-  resolve means the list was deleted or frozen mid-flight.
-- **`materialize_game_list` is not the same operation.** It FREEZES the current
-  members, so the list stops following its definition, and the only way back is
-  to discard the frozen rows. It costs 2 credits, requires `confirm: true`, and
-  must never be called speculatively — if the user only wants the list
-  evaluated now, `resolve_game_list` is the non-destructive option.
-
-Sharp edges:
-
-- **A `semanticQuery` list cannot be aggregated.** `market_aggregate` and
-  `cohort_review_categories` (and `cohort_evidence`) reject it with
-  `SEMANTIC_LIST_UNSUPPORTED_FOR_TOOL`, in `rank` mode as well as `narrow`.
-  They could only aggregate the structured half, which is a different population
-  from the one the list contains — a wrong number, not a degraded one. Use
-  `list_games` with the `game_list_id` to read its games. A **structured-only**
-  v2 envelope has no such limit and behaves exactly like a flat filter.
-- **Composite (union) lists** work only with `list_games`/`cohort_evidence`;
-  `market_aggregate`/`cohort_review_categories` reject them with
-  `COMPOSITE_LIST_UNSUPPORTED_FOR_TOOL` (those two are single aggregate
-  calls that cannot be bound to an explicit appid population).
-- **Manual lists cannot be used as `game_list_id`** — a `kind:"manual"`
-  list fails `GAME_LIST_KIND_UNSUPPORTED` there. Read its membership
-  directly with `get_game_list`.
-- `delete_game_list` is destructive and uses a confirm-by-exact-name
-  two-call contract: a call without `confirm` fails `CONFIRMATION_REQUIRED`,
-  naming the list; only pass `confirm` set to that exact name after the user
-  has explicitly asked to delete it — never guess or pre-fill it
-  speculatively.
-- `list_game_lists` reports `membership` per row and `get_game_list` adds
-  `definition_revision` and `last_resolved_at`. A `membership:"snapshot"` list
-  is frozen: it serves stored rows, ignores its definition, and answers
-  `SNAPSHOT_IS_FROZEN` if you try to resolve it.
-
-## Showcase workflows (fit + history)
-
-Two complementary tools; use them as a pair for "where should we submit?"
-questions:
-
-- **Forward-looking fit**: `showcase_fit` (`appid`) — tag-overlap
-  candidates from the public showcase directory, filtered to currently
-  recommendable entries.
-- **Participation history**: `showcase_history` (`appid`) — which
-  showcases/events a title actually appeared in, with a `directory` link
-  (series, next edition, submission window) attached when the event name
-  resolves to the directory. The chain "similar games -> which showcases did
-  they attend -> next edition deadline" is: resolve the cohort, run history
-  per title, then read the next-edition field on the linked rows.
-- Fields are snake_case (`directory.next_edition.submission_closes`). Look
-  for that casing before concluding a field is absent.
-
-Interpretation guardrails (these are honesty rules, not suggestions):
-
-- Read the response's warnings and `locked` key BEFORE interpreting missing
-  `directory` fields. A `locked` result (`showcases.full`) is shortened — at
-  most three research appearances, each with a shorter directory entry — so
-  a missing link there is **indeterminate**, not "unlinked". The same
-  applies when a directory-lookup warning is present.
-- Absent such warnings, a row without `directory` means the event name is
-  **not linked** to the directory (unresolved alias, or a non-showcase
-  event such as an award show) — it NEVER means the appearance didn't
-  happen. Do not drop unlinked rows from the story; label them as
-  unlinked.
-- `showcase_history` merges a second source (`steam_event`, Steam-operated
-  events like Next Fest). A `meta.warnings` entry saying the steam_event
-  source is unavailable means that source was NOT collected — report
-  "research-source only", never "zero Steam event participations".
-- The next-edition data depends on the directory's edition coverage,
-  which is still sparse for submission windows — absence of the
-  next-edition field (or of its submission-close date) means "window
-  unknown", not "no upcoming edition". When present, check the
-  submission-close date against today before recommending a submission.
-
-## Steam "More Like This" neighbours
-
-`more_like_this` (`appid`, optional `country`) returns the games Steam
-itself showed in a title's store-page "More Like This" carousel, for one
-storefront country. `country` accepts `de`, `fr`, `gb`, `jp`, `kr`, `us` and
-defaults to `us`; leave it out unless the question is about a specific
-storefront.
-
-Use it as a cohort seed — "who does Steam put next to this game?" — then
-feed the candidate appids into `coverage_check` and the cohort workflows
-above. It is an observation of Steam's storefront, not a computed
-similarity model, so it answers "what does Steam associate?" and not "what
-is objectively similar?".
-
-Interpretation guardrails (honesty rules, not suggestions):
-
-- `position` is the order Steam displayed the candidate. It is **not** a
-  similarity score and not a relevance ranking. Never sort by it as if it
-  measured closeness, and never say "the most similar game is X" because X
-  sat at position 1.
-- An empty candidate list is ambiguous until you read `availability`.
-  `observed_empty` means the store page was collected and the carousel was
-  empty; `not_observed` means that game and country pair has not been
-  collected yet. Report the second as missing collection — presenting it as
-  "this game has no similar games" states a collection gap as a fact about
-  the market.
-- `stale: true` means the observation is older than `staleAfterDays`. The
-  candidates are still returned in full; date the claim ("as observed in
-  <month>") instead of dropping it or presenting it as current.
-- Candidates with `resolved: false` are part of the observed set but have
-  no catalog details (delisted, or not a game-type app). Keep them in the
-  count and label them unresolved; do not silently drop them.
-
-## Review topics by review language
-
-`game_language_topics` (`appid`) breaks one game's review topics down by the
-language each review was written in — one row per topic cluster x
-language. `min_reviews` (10-200) moves the evidence floor (server default
-30); `include_insufficient: true` also returns the rows below it, capped by
-the server. Those two inputs are the whole parameter surface: there is no
-language filter, topic filter, or row limit, so narrow by reading the rows
-rather than by inventing an input.
-
-Use it for "which topics land differently depending on the language players
-review in?" — a localization and community-priority question, not a
-market-sizing one.
-
-Interpretation guardrails (honesty rules, not suggestions):
-
-- **Read `evidenceState` first.** `ready` = at least one topic x
-  language row cleared the floor. `insufficient_evidence` = rows exist but
-  none cleared it — thin evidence, not absent sentiment. `not_analyzed` =
-  no rows exist — no data, not zero mentions. Neither of the last two is
-  ever a zero, and neither may be reported as "no complaints in that
-  language".
-- **The population is the analyzed subset**, about 2,500 titles today,
-  selected for review analysis rather than sampled from the catalog. Say so
-  every time, and never extrapolate a share of Steam from it.
-- **Review language is not geography.** It is the language the text was
-  written in — never a country, a region, a market, or a culture. "Reviews
-  written in German" is a claim you can make; "German players" is not.
-- **Observed and estimated are separate objects.** `counts`/`rates` are
-  observed; `estimates` are sample-expanded and carry
-  `samplingWeightMethod`. Never combine them in one figure, and always say
-  which one a number came from.
-- **Name the denominator.** `counts.sourceReviews`, `sampledReviews`,
-  `analyzedReviews`, and `distinctReviews` are four different bases;
-  `min_reviews` is applied to `distinctReviews`.
-- **Date the claim.** `snapshot` carries `periodStart`/`periodEnd`,
-  `analysisVersion`, and `generatedAt`. The aggregate is refreshed by the
-  reviews pipeline, so report it as a snapshot rather than as current.
-- **`coverage` survives the lock.** When the result carries `locked`
-  (for example `reviews.topicLanguages.full`) you receive at most 5 rows
-  with `estimates` reduced to `samplingWeightMethod`, but `coverage` still
-  states how much evidence exists — present the rows as a preview and name
-  the lock key.
-
 ## Which review count you are looking at
 
 Steam's `appreviews` endpoint returns two different totals depending on
@@ -413,221 +206,25 @@ Rules:
 - **Neither family is sales.** A review count is not units, owners, copies,
   or revenue.
 
-## Review-count history and the events around it
+## Topic guides
 
-`game_review_history` (`appid`) returns one game's daily total-review
-series plus the collected market context beside it: `events` (release,
-early-access, demo lifecycle points and clustered official announcements)
-and `discountWindows` (observed major-discount states).
+Read the matching guide before you call these tools or interpret their
+results. Each guide carries interpretation guardrails, and those are honesty
+rules, not suggestions.
 
-Window it with `range` (`7d`, `1m`, `1y`, `all`, ending today UTC) or
-`from`/`to` (YYYY-MM-DD), never both; with neither, the whole series comes
-back. A windowed result adds `request` and
-`seriesMeta.firstObservationDate` / `latestObservationDate`. State the
-window you asked for and the window you got.
-
-The series starts on 2026-03-03. Before that date review counts covered
-English-language reviews only, so those points are dropped before any
-window is applied, and `interpretation.series_start` says how many were
-left out. A jump across that boundary is a change of definition, never
-growth: do not join, subtract or compare the two periods. A window that
-ends before 2026-03-03 returns an empty series with a note, which is not a
-count of zero. The first point is usually after release, so never read it
-as the count at launch.
-
-Use it for "how did this title's reviews accumulate, and what was going on
-around the jumps?" — a timeline question. It answers what was OBSERVED near
-a movement, never what caused it.
-
-Each `series[]` point carries `date` and `totalReviews`, and two OPTIONAL
-fields: `ratingPercent` (the positive-review percentage observed on that
-row, 0-100, rounded to one decimal) and `positiveReviews` (the
-positive-review count observed on that row, 0 to `totalReviews`). Absent
-means the row carried no usable value; neither is ever zero-filled, and a
-returned `0` is a real observation.
-
-Interpretation guardrails (honesty rules, not suggestions):
-
-- **Scale by date, never by array index.** Collection has real gaps, so two
-  adjacent entries are not two adjacent days. A chart or a rate computed on
-  index positions is wrong.
-- **The series is cleaned, and it can lag.** It is published-run-only and
-  contamination-filtered: an observation more than 2% below the highest
-  earlier one for the same game is withheld as invalid. Differences taken
-  from it are safe to report, but its last point can be OLDER than the
-  game's headline review count until that day's run is published. Date the
-  claim. An empty series means no published daily observation has covered
-  the title yet — not a review count of zero.
-- **Empty event arrays are collection states.** An empty `events` or
-  `discountWindows` means nothing was COLLECTED for that source. Never
-  report it as "no announcements", "no updates", or "never discounted".
-- **The announcement list is capped.** Official Steam feeds only, most
-  recent 1000 items before clustering, one cluster per UTC day (`count` is
-  the cluster size). For a long-lived game the oldest announcements are
-  absent, so this is not its complete announcement history.
-- **A discount window is a threshold observation, not a sale.** It is an
-  observed state at the >=20% collection threshold. `endDate` is the first
-  observation back below the threshold and is NOT part of the window, and
-  because observations have gaps you cannot infer the actual last discounted
-  day from it. `endDate: null` means no end has been observed yet;
-  `discountPercent` is the opening observation, not the deepest or final
-  depth.
-- **State a rate from the count when it is there.** `ratingPercent` is
-  rounded to one decimal, so 1,999 positive of 2,000 reads `100.0`. When
-  `positiveReviews` is present, compute the rate as
-  `positiveReviews / totalReviews`. When it is absent and `ratingPercent` is
-  `100.0` on `totalReviews` of 2,000 or more, treat the 100 as possibly
-  rounded (anything from 99.95% up): say "about 100% (rounded)", never "no
-  negative reviews". Below 2,000 reviews a `100.0` is exact, because one
-  negative review already reads 99.9 or less.
-- **Temporal comparison only.** "Reviews rose in the week after the update"
-  is a claim you can make; "the update caused the rise" is not.
-
-## Steam follower history
-
-`game_follower_history` (`appid`, and `range` of `7d`, `1m`, `1y` or `all`,
-or `from`/`to` as YYYY-MM-DD) returns one game's Steam Community group
-member count on every OBSERVED day: `series[]` of `date` and
-`followerCount`, plus `availability` and `seriesMeta`. `range` defaults to
-`all`, ending today (UTC); `from` and `to` are inclusive. `range` cannot be
-combined with `from`/`to`: the tool refuses that as invalid input, so the
-failure is not transient.
-
-Interpretation guardrails:
-
-- **Observed days only.** Days without an observation are absent and never
-  filled or interpolated. Scale by date, never by array index.
-- **Followers are not wishlists.** They are Steam Community game-group
-  members, a public proxy for audience interest. Never report them as a
-  wishlist count and never as sales.
-- **`not_collected` is a collection state.** `availability: not_collected`
-  means followers were never collected, never zero followers.
-- **Truncation drops the oldest points.** When `seriesMeta.truncated` is
-  true the series still ends at the newest observation; say the early
-  history is cut.
-
-## Steam event participation
-
-`game_steam_events` (`appid`, optional `include: ["rank_series"]`) returns
-the Steam-run events the game took part in (Next Fest and others), newest
-first: each with its observed best rank, shelf exposure, demo review
-series, store follower series and social account deltas.
-`include: ["rank_series"]` adds `rankSeries[]` of
-`{ snapshotUtc, rank, sourceKey }` per event, bounded per event and per
-response (`rankSeriesTruncated` marks an event a cap cut).
-
-Interpretation guardrails:
-
-- **Observed state, not an official ranking.** Ranks and shelf values are
-  event-page state captured by the collector. Report them as observed
-  positions, never as Steam's own ranking.
-- **Absence is a collection state.** An absent block means that signal was
-  not collected for the event. An empty `events` means no observed
-  participation, not proof the game never took part.
-- **The rank series is raw.** `rankSeries` holds the observations themselves
-  (about every 30 minutes during a festival), never resampled; a gap is a
-  real collection gap.
-- **Temporal comparison only.** A follower or review change during an event
-  is something you observed beside it, never something the event caused.
-
-## Per-family collection status
-
-`game_collection_status` (`appid`) returns per-signal-family collection
-status for one appid: `families[]` always carries all six — `metadata`,
-`reviews`, `research`, `followers`, `social`, `ccu` — each with a `state` of
-`not_collected`, `enrolled`, `current`, `stale`, `unsupported`, or
-`unknown`. Use it for "has Game Market Copilot actually collected X for this
-game yet?" questions before treating a thin or empty result from another
-tool as a real finding about the title.
-
-Interpretation guardrails (honesty rules, not suggestions):
-
-- **`unknown` is not `not_collected`.** They differ in KIND, not degree.
-  `not_collected` is a positive finding — nothing has been collected for that
-  family. `unknown` means the status itself could not be determined (the read
-  model was unreachable, or a preceding catalogue read failed) and is
-  evidence of neither collection nor non-collection. Never restate an
-  `unknown` family as uncollected.
-- **`available: false` and the `collection_status_unavailable` warning are
-  coupled.** When the whole status could not be determined, every family
-  reports `unknown` and the bare token `collection_status_unavailable`
-  appears in `warnings` if and only if `available` is `false` — branch on
-  either alone.
-- **`requestable` is narrow.** It says only whether the product's
-  detailed-analysis request routes demand to that family TODAY — only
-  `research` is `true`. It is never a statement about any other family's own
-  collection schedule, and requesting analysis never starts collecting a
-  family whose `requestable` is `false`.
-- **Read-only.** Calling this tool never enqueues, enrolls, or prioritizes
-  collection work, no matter how many times it is called — it is a status
-  read, not a collection request.
-- An unknown appid returns `NOT_FOUND`, with the fixed weight-1 credit
-  already charged — resolve the appid with `resolve`/`list_games` first
-  rather than probing.
-
-## AI disclosure state
-
-Every title carries a tri-state AI-disclosure read from its Steam store page:
-`disclosed`, `absent`, or `unconfirmed`. Filter a cohort with
-`filter.ai_disclosure` on `list_games` and `market_aggregate`; group with
-`group_by: "ai_disclosure"` (it cross-tabs with `release_month` through
-`group_by_2`); read one title's state from `detail.aiDisclosure` (`state`,
-`observedAt`, `rawCategoryValue`). The text and history behind that flag are
-a separate surface — see the subsection below.
-
-Interpretation guardrails (honesty rules, not suggestions):
-
-- **`absent` is an observation, not a verdict.** It means a read of the store
-  page found no disclosure block. Steam requires disclosure only in defined
-  cases and disclosure text can be edited away, so `absent` must never be
-  reported as "this title uses no generative AI".
-- **`unconfirmed` is not a finding.** It means not yet successfully observed,
-  and it includes titles nobody has checked. Report it as its own bucket with
-  its count; never fold it into `absent` and never drop it from a share, or
-  the remaining two states become a claim about the whole cohort.
-- **The date matters.** `observedAt` is when the read happened, not the
-  release date, and the state is the latest observed one. A title can disclose
-  today and not have when it shipped.
-- **`aiDisclosure: null` on a detail read** means only that the read model
-  could not be reached; the response also carries `ai_disclosure_unavailable`.
-  Never report it as "not disclosed".
-- `cohort_review_categories` and `compare_as_of` refuse this filter outright
-  (the underlying rollups have no disclosure predicate). Size disclosure
-  cohorts with `market_aggregate` instead.
-
-### Disclosure text and change history
-
-`game_profile` with `ai_disclosure` in `sections` returns what sits behind
-that flag: the developer's disclosure text, the store page it was read from,
-the first and latest observation dates, and the observed change history. The
-section is opt-in, so a call that does not name it performs no extra read,
-and it stays in the raw-read weight class: asking for it beside `detail`
-leaves the per-appid cost at 1.
-
-Interpretation guardrails (honesty rules, not suggestions):
-
-- **The text is the developer's, never ours.** `disclosureText` is their own
-  wording as read from the store page, normalized only for whitespace. Game
-  Market Copilot never classifies it, scores it, or infers from it how much AI
-  was used. Quote it and attribute it to the developer; never paraphrase it
-  into a verdict of your own. It is `null` whenever `state` is not
-  `disclosed`.
-- **Each event is an observed change, so date it as a window.** The store page
-  is read periodically, not continuously, so a change happened SOMEWHERE
-  between `previousObservedAt` and `observedAt`. Say "between those two
-  reads"; never say it happened on either date.
-- **An empty `events` array is not "nothing ever changed".** A title's FIRST
-  observation is a baseline and never appears as an event, so an empty array
-  means only that no change has been observed between two reads. `events` can
-  also be non-empty while `state` is `unconfirmed` — history outlives a later
-  read that failed.
-- **`unconfirmed` still includes never checked.** This surface has no
-  existence check, so an appid never observed comes back `unconfirmed` with no
-  events rather than an error. That is a statement about what has been
-  observed, never about the title.
-- **A `null` section is unavailability.** It carries
-  `ai_disclosure_detail_unavailable` and means the read could not be reached.
-  Never report it as "not disclosed", and never as not collected.
+- `references/game-lists.md`: saved Game Lists (`list_game_lists` through
+  `materialize_game_list`, and `game_list_id` on the cohort tools),
+  query-backed lists with a natural-language part, and their sharp edges.
+- `references/showcases.md`: `showcase_fit` and `showcase_history` as a
+  pair, and Steam "More Like This" neighbours (`more_like_this`).
+- `references/reviews.md`: review topics by review language
+  (`game_language_topics`) and review-count history with its events and
+  discount windows (`game_review_history`).
+- `references/title-signals.md`: Steam follower history
+  (`game_follower_history`), Steam event participation
+  (`game_steam_events`), per-family collection status
+  (`game_collection_status`), and AI disclosure state with its text and
+  change history.
 
 ## Hard rules
 
@@ -703,6 +300,9 @@ skips these.
 - `references/quota.md` — credit model and cost estimation.
 - `references/charts.md` — branded chart cards: attribution rules, chart
   type mapping from tool output shapes, self-contained HTML template.
+- `references/game-lists.md`, `references/showcases.md`,
+  `references/reviews.md`, `references/title-signals.md` — the topic guides
+  listed under "Topic guides" above.
 
 ## When recipes fail
 
