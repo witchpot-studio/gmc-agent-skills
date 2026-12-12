@@ -7,10 +7,10 @@
   Copilot MCP server.
 - `SKILL.md` is shorter. Its topic sections moved word for word into four
   new references, listed under "Topic guides": `game-lists.md`,
-  `showcases.md`, `reviews.md` and `title-signals.md`. Antigravity loads
-  only the first 24,000 bytes of a `SKILL.md` body, and the old file was
-  about 39,000, so the hard rules and the reference list were cut off
-  there. No rule changed.
+  `showcases.md`, `reviews.md` and `title-signals.md`. Antigravity cuts a
+  preloaded `SKILL.md` body at 24,000 bytes and its validator warns above
+  that. The old file was about 39,000 bytes, so a preloaded copy lost the
+  hard rules and the reference list. No rule changed.
 
 ## 0.18.3 - 2026-12-07
 

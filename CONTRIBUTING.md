@@ -30,8 +30,9 @@ maintain it.
   `skills/`. Claude Code and Codex read the MCP server from `.mcp.json`;
   Antigravity reads it from `mcp_config.json`. Keep the two files naming
   the same server.
-- Antigravity loads only the first 24,000 bytes of a `SKILL.md` body. Keep
-  `SKILL.md` under that and put topic detail in `references/`.
+- Antigravity cuts a preloaded `SKILL.md` body at 24,000 bytes, and
+  `agy plugin validate` warns above that. Keep `SKILL.md` under that and put
+  topic detail in `references/`.
 - Codex installs resolve from the GitHub default branch (the native
   marketplace manifest uses the repo's git URL). To QA changes before they
   land on main, push a branch and use

@@ -64,9 +64,13 @@ agy plugin install https://github.com/witchpot-studio/gmc-agent-skills
 ```
 
 The plugin registers the remote MCP server and the skill together in the
-Antigravity app and CLI. To sign in, open `/plugin`, expand
-`game-market-copilot` under Installed, and choose Sign in with your GMC
-account.
+Antigravity app and CLI. Then sign in with your GMC account:
+
+- **App**: click Customizations in the sidebar, then Installed. Under MCP
+  Servers, click Authenticate next to `gmc`, finish the sign-in in your
+  browser, and paste the authorization code back into Antigravity.
+- **CLI**: run `/mcp`, select `gmc` (marked `[Auth Needed]`), press Enter,
+  choose Authenticate, and paste the authorization code in the terminal.
 
 ### Upgrading from the `gmc` plugin
 
