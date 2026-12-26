@@ -36,10 +36,12 @@ maintain it.
 - Antigravity cuts a preloaded `SKILL.md` body at 24,000 bytes, and
   `agy plugin validate` warns above that. Keep `SKILL.md` under that and put
   topic detail in `references/`.
-- Codex installs resolve from the GitHub default branch (the native
-  marketplace manifest uses the repo's git URL). To QA changes before they
-  land on main, push a branch and use
-  `codex plugin marketplace add witchpot-studio/gmc-agent-skills --ref <branch>`.
+- Codex installs the plugin from the GitHub default branch: the native
+  marketplace manifest names the repo's git URL without a ref, so
+  `codex plugin marketplace add ... --ref <branch>` still installs main's
+  plugin. Check a branch with `claude plugin validate` and
+  `agy plugin validate`, and check Codex after the merge with a fresh
+  `CODEX_HOME`.
 - Before pushing, run `claude plugin validate --profile directory --strict .`
   and `agy plugin validate .`. The second reports one expected warning: it
   ignores `.mcp.json`, Claude Code's file. Fix any other finding.
