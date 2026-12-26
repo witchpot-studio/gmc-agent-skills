@@ -5,14 +5,14 @@
     "url": "https://gamemarketcopilot.com"
   },
   "metadata": {
-    "description": "Official Game Market Copilot plugins: remote MCP connection bundled with the gmc-analysis skill.",
-    "version": "0.18.4"
+    "description": "Official Game Market Copilot plugin: the remote MCP connection bundled with the Game Market Copilot skills.",
+    "version": "1.2.0"
   },
   "plugins": [
     {
       "name": "game-market-copilot",
       "source": "./",
-      "description": "Game Market Copilot MCP connection + gmc-analysis skill (Steam market analysis workflows and branded chart cards).",
+      "description": "Game Market Copilot MCP connection + one skill per Steam market research job.",
       "category": "data-analysis"
     }
   ]

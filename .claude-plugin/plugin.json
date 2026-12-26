@@ -1,8 +1,8 @@
 {
   "name": "game-market-copilot",
   "displayName": "Game Market Copilot",
-  "description": "Game Market Copilot: Steam market analytics MCP connection plus the gmc-analysis skill (cohort analysis, market sizing, branded chart cards).",
-  "version": "0.18.4",
+  "description": "Steam market analytics from Game Market Copilot: the MCP connection plus one skill per research job (comparable games, player voices from reviews, genre supply, release window, trend position, event impact, what changed in a saved list) and a getting-started skill.",
+  "version": "1.2.0",
   "author": {
     "name": "Witchpot Inc.",
     "email": "contact@witchpot.com",
@@ -12,5 +12,11 @@
   "repository": "https://github.com/witchpot-studio/gmc-agent-skills",
   "license": "Apache-2.0",
   "privacyPolicyUrl": "https://gamemarketcopilot.com/legal/privacy",
-  "keywords": ["steam", "market-analytics", "games", "mcp", "analysis"]
+  "keywords": [
+    "steam",
+    "market-analytics",
+    "games",
+    "mcp",
+    "analysis"
+  ]
 }
