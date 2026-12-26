@@ -1,13 +1,13 @@
 {
   "name": "game-market-copilot",
   "displayName": "Game Market Copilot",
-  "description": "Steam market analytics from Game Market Copilot: MCP tools plus the gmc-analysis skill for cohort analysis, market sizing, and branded chart cards.",
-  "version": "0.18.4",
+  "description": "Steam market analytics from Game Market Copilot: the MCP connection plus one skill per research job (comparable games, player voices from reviews, genre supply, release window, trend position, event impact, what changed in a saved list) and a getting-started skill.",
+  "version": "1.2.0",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "How many Steam titles released in 2025 sit in the $10-15 price band?",
-    "Compare roguelike releases by review-count bucket over the last two years",
-    "Make a branded chart card of release counts by price band for 2025"
+    "How many Metroidvania games were released on Steam in 2025?",
+    "How are Steam games released in 2025 spread across price bands?",
+    "Find games comparable to my roguelike deckbuilder and line them up by reviews"
   ],
   "author": {
     "name": "Witchpot Inc.",
