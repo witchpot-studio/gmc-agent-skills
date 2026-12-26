@@ -111,6 +111,12 @@ up on its own:
   `agy plugin install https://github.com/witchpot-studio/gmc-agent-skills`.
 - **`npx skills add`**: run the same command again.
 
+Versions before 1.2.0 installed the `gmc-analysis` skill instead of the
+eleven skills. The plugin updates above replace it. With `npx skills add`,
+running the command again adds the new skills but leaves `gmc-analysis` in
+place: remove it with `npx skills remove gmc-analysis`, adding `-g` if you
+installed it globally.
+
 Each `SKILL.md` names its version in `metadata.version`, and
 [CHANGELOG.md](CHANGELOG.md) lists what each plugin version changed.
 

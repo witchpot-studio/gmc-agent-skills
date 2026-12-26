@@ -5,11 +5,9 @@ for Claude Code, Codex and Google Antigravity. These notes are for the people an
 maintain it.
 
 - The skills under `skills/` are the eleven Game Market Copilot registry
-  skills, generated in the GMC product repo
-  (`GMC/packages/gmc-cli/skill-registry/`) and copied here with
-  `GMC_AGENT_SKILLS_DIR=<this checkout> npm run skill:sync` in
-  `GMC/packages/gmc-cli` (`-- --check` reports drift). Do not edit them
-  here: change the registry and sync. They work through the Game Market
+  skills. They are generated in the Game Market Copilot product repository,
+  which is not public, and copied here by its sync script. Do not edit them
+  here: a change made here is overwritten by the next sync. They work through the Game Market
   Copilot MCP connection the plugin ships (`.mcp.json`), which the client
   signs in to with OAuth, and never tell an agent to run the gmc
   command-line tool or read a credential from the user's machine. The CLI
